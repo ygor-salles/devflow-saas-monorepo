@@ -10,7 +10,7 @@
     "prettier": "prettier --check \"**/*.{ts,tsx,md}\"",
     "check:types": "tsc --noEmit --skipLibCheck",
     "check-types": "turbo run check-types",
-    "check-all": "pnpm lint && pnpm prettier",
+    "check-all": "turbo run lint && prettier --check \"**/*.{ts,tsx,md}\"",
     "format-all": "turbo run lint -- --fix && prettier --write '**/*.{ts,tsx}'",
     "clean": "rm -rf node_modules .turbo apps/*/.next apps/*/dist apps/*/.turbo apps/*/node_modules packages/*/dist packages/*/.turbo packages/*/node_modules",
     "prepare": "husky"
