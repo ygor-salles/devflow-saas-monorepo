@@ -1,0 +1,46 @@
+# Para não executar o pre-push do husky basta adicionar --no-verify no git push
+# Exemplo: git push --no-verify
+# Ou comentar todo o arquivo .husky/pre-push
+# Para não executar a checagem de tipagem basta comentar a linha "run_script "check:type""
+# Para não executar a checagem de lint basta comentar a linha "run_script "check:all""
+# Para não executar a checagem de build basta comentar a linha "run_script "build""
+#!/usr/bin/env sh
+# Detect package manager
+if [ -f "pnpm-lock.yaml" ]; then
+  RUN_CMD="pnpm run"
+elif [ -f "yarn.lock" ]; then
+  RUN_CMD="yarn run"
+else
+  RUN_CMD="npm run"
+fi
+# Colors for output
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+BLUE='\033[0;34m'
+BOLD='\033[1m'
+NC='\033[0m' # No Color
+run_script() {
+  script_name=$1
+  echo ""
+  echo "────────────────────────────────────────"
+  echo "${BLUE}${BOLD}▶ Running: ${script_name}${NC}"
+  if $RUN_CMD "$script_name"; then
+    echo "${GREEN}✓ ${script_name} completed successfully${NC}"
+    return 0
+  else
+    echo "${RED}✗ ${script_name} failed${NC}"
+    return 1
+  fi
+}
+echo ""
+echo "${BOLD}═══════════════════════════════════════${NC}"
+echo "${BOLD}   Pre-push checks (using $RUN_CMD)${NC}"
+echo "${BOLD}═══════════════════════════════════════${NC}"
+run_script "check-types" || exit 1
+run_script "check-all" || exit 1
+run_script "build" || exit 1
+echo ""
+echo "${GREEN}${BOLD}═══════════════════════════════════════${NC}"
+echo "${GREEN}${BOLD}   All checks passed! Push allowed.${NC}"
+echo "${GREEN}${BOLD}═══════════════════════════════════════${NC}"
+echo ""
